@@ -1601,7 +1601,8 @@ var Sim = (function () {
      L'ENTRAINEMENT AU CCF (14 octobre 2026, pour les simulations de premiere et de terminale) :
      « ccf: { problematique } » donne le cadrage de l'epreuve, releve sur un vrai CCF du lycee (le
      vigneron, M. Meunier) : quatre parties cotees separement, APP, ANA, REA, VAL ; COM sur l'appel 1
-     et la conclusion ; deux appels professeur ; bonus d'autonomie de +0,25 ; note sur 10. Les phases
+     et la conclusion ; deux appels professeur (un seul possible : l'accueil compte ceux du sujet,
+     et COM ne se cote plus que sur la conclusion) ; bonus d'autonomie de +0,25 ; note sur 10. Les phases
      s'appellent « Partie n », la derniere, si elle est COM, « Conclusion ».
      - type « appel » : { type: "appel", numero: 1, competence: "COM", lib, attendus: [...] }. L'eleve
        appelle et CONTINUE ; le professeur valide quand il passe, par son code, sur la tablette meme
@@ -2198,7 +2199,11 @@ var Sim = (function () {
         el("p", { html: cc.format || "Au CCF, <b>45 minutes</b> sur une seule situation, notées <b>sur 10</b>. Ici, <b>une heure</b> : le temps de prendre la simulation en main." }),
         grille,
         el("p", { classe: "consigne", html: "<b>Chaque compétence est cotée à part</b> : non acquis, en cours d'acquisition, acquis. Rater une partie ne fait pas perdre les autres." }),
-        el("p", { classe: "pc-appel-annonce", html: "<span class=\"pc-main\" aria-hidden=\"true\">✋</span><span><b>Deux appels professeur</b>, à des moments précis du sujet, et notés. Vous appelez, puis vous continuez : le professeur vient valider sur la tablette.</span>" }),
+        /* le nombre d'appels du sujet : deux d'ordinaire, un seul dans CCF-24 (celui du document d'origine, avant la mise sous tension) */
+        el("p", { classe: "pc-appel-annonce", html: "<span class=\"pc-main\" aria-hidden=\"true\">✋</span><span>" + (nAppels === 1
+          ? "<b>Un appel professeur</b>, à un moment précis du sujet, et noté."
+          : "<b>" + (nAppels === 2 ? "Deux appels" : nAppels + " appels") + " professeur</b>, à des moments précis du sujet, et notés.")
+          + " Vous appelez, puis vous continuez : le professeur vient valider sur la tablette.</span>" }),
         el("p", { classe: "consigne", html: NOTE ? "<b>Bonus d'autonomie de +0,25</b> : il va à qui répond à toutes les questions sans voir d'indice. Trois indices au plus pour toute l'évaluation."
           : "<b>Bonus d'autonomie de +0,25</b> : il va à qui termine sans voir d'indice. « Voir l'indice » n'est pas interdit, et ne retire rien d'autre." }),
         bandeauMode, choixNiv, partir] : [
@@ -5720,6 +5725,9 @@ function sBob(b,x,y,lab,o){o=o||{};b.l(x,y,x,y+15);b.r(x-15,y+15,30,20);b.l(x,y+
 function sLampe(b,x,y,lab,gauche){b.l(x,y,x,y+15);b.c(x,y+25,10);b.l(x-7,y+18,x+7,y+32);b.l(x+7,y+18,x-7,y+32);b.l(x,y+35,x,y+50);if(lab)b.t(gauche?x-16:x+16,y+30,lab,gauche?{'text-anchor':'end'}:{});}
 function sFus(b,x,y,lab){b.l(x,y,x,y+10);b.r(x-6,y+10,12,30);b.l(x,y+10,x,y+40);b.l(x,y+40,x,y+50);if(lab)b.t(x-12,y+30,lab,{'text-anchor':'end'});}
 function sTerre(b,x,y){b.l(x,y,x,y+8);b.l(x-10,y+8,x+10,y+8);b.l(x-6,y+12,x+6,y+12);b.l(x-2,y+16,x+2,y+16);}
+/* la terre d'un récepteur : un trait pointillé depuis son flanc, le symbole, « PE » dessous (1er décembre 2026 :
+   la vérification l'exige sur chaque récepteur à masse métallique, le schéma doit donc la montrer) */
+function sPE(b,x,y,dx){b.l(x,y,x+dx,y,DASH);sTerre(b,x+dx,y);b.t(x+dx,y+32,'PE',{class:'sn','text-anchor':'middle'});}
 function sTh(b,x,y){b.l(x,y,x,y+12);b.r(x-8,y+12,16,26);b.pl([[x,y+12],[x,y+20],[x-5,y+20],[x-5,y+30],[x,y+30],[x,y+38]]);b.l(x,y+38,x,y+50);}
 function rails(b,x1,x2,yp,yn,lp,ln){b.l(x1,yp,x2,yp);b.l(x1,yn,x2,yn);b.t(x1,yp-8,lp,{class:'st b'});b.t(x1,yn+18,ln||'N',{class:'st b'});}
 /* trois conducteurs et un appareil tripolaire */
@@ -5757,21 +5765,21 @@ const SCH={
     b.l(210,185,260,185,DASH);sTerre(b,260,185);b.t(275,200,'PE');return b.svg;},
   d2(){const b=SB(420,390,'Va-et-vient');rails(b,60,360,60,350,'Ph · après Q2 (16 A)');
     b.dot(210,60);sInv(b,210,60,{haut:1,lab:'S1'});b.l(198,110,198,180);b.l(222,110,222,180);b.t(232,150,'navettes',{class:'sn'});
-    sInv(b,210,180,{lab:'S2'});b.l(210,230,210,250);sLampe(b,210,250,'E1');b.l(210,300,210,350);b.dot(210,350);return b.svg;},
+    sInv(b,210,180,{lab:'S2'});b.l(210,230,210,250);sLampe(b,210,250,'E1');sPE(b,200,275,-40);b.l(210,300,210,350);b.dot(210,350);return b.svg;},
   d3(){const b=SB(460,340,'Double allumage');rails(b,60,400,60,300,'Ph · après Q2 (16 A)');
     b.dot(235,60);b.l(235,60,235,80);b.l(170,80,300,80);b.dot(235,80);
     sCt(b,170,80,{act:'man',b1:'L',b2:'1'});sCt(b,300,80,{act:'man',b1:'L',b2:'2'});b.r(120,72,200,66,Object.assign({rx:8},DASH));b.t(116,108,'S1',{'text-anchor':'end'});
-    b.l(170,130,170,170);b.l(300,130,300,170);sLampe(b,170,170,'E1');sLampe(b,300,170,'E2');b.l(170,220,170,300);b.l(300,220,300,300);b.dot(170,300);b.dot(300,300);return b.svg;},
+    b.l(170,130,170,170);b.l(300,130,300,170);sLampe(b,170,170,'E1');sLampe(b,300,170,'E2');sPE(b,160,195,-40);sPE(b,290,195,-40);b.l(170,220,170,300);b.l(300,220,300,300);b.dot(170,300);b.dot(300,300);return b.svg;},
   d4(){const b=SB(540,370,'Télérupteur, trois poussoirs');rails(b,40,500,60,330,'Ph · après Q2 (16 A)');
     [90,160,230].forEach((x,i)=>{b.dot(x,60);sCt(b,x,60,{act:'bp',lab:'S'+(i+1)});});b.l(90,110,230,110);b.dot(160,110);b.l(160,110,160,180);
     sBob(b,160,180,'KL1',{kl:1});b.l(160,230,160,330);b.dot(160,330);
-    b.dot(400,60);sCt(b,400,60,{lab:'KL1',b1:'1',b2:'2'});b.l(400,110,400,150);b.l(360,150,440,150);b.dot(400,150);
-    sLampe(b,360,150,'E1');sLampe(b,440,150,'E2');b.l(360,200,360,330);b.l(440,200,440,330);b.dot(360,330);b.dot(440,330);return b.svg;},
+    b.dot(400,60);sCt(b,400,60,{lab:'KL1',b1:'1',b2:'2'});b.l(400,110,400,150);b.l(330,150,470,150);b.dot(400,150);
+    sLampe(b,330,150,'E1');sLampe(b,470,150,'E2');sPE(b,320,175,-40);sPE(b,460,175,-40);b.l(330,200,330,330);b.l(470,200,470,330);b.dot(330,330);b.dot(470,330);return b.svg;},
   d5(){const b=SB(560,380,'Minuterie de cage d’escalier');rails(b,40,520,60,340,'Ph · après Q2 (16 A)');
     [90,160].forEach((x,i)=>{b.dot(x,60);sCt(b,x,60,{act:'bp',lab:'S'+(i+1)});});b.l(90,110,160,110);b.dot(125,110);b.l(125,110,125,190);b.l(125,190,250,190);
     b.r(250,150,110,90,{rx:6});b.t(305,198,'KT1',{'text-anchor':'middle',class:'st b'});b.t(256,194,'3',{class:'sn'});b.t(354,194,'⊗',{class:'sn','text-anchor':'end'});
     b.dot(280,60);b.l(280,60,280,150);b.t(284,166,'L',{class:'sn'});b.l(330,240,330,340);b.dot(330,340);b.t(334,236,'N',{class:'sn'});
-    b.l(360,190,440,190);b.l(440,190,500,190);b.dot(440,190);sLampe(b,440,190,'E1');sLampe(b,500,190,'E2');b.l(440,240,440,340);b.l(500,240,500,340);b.dot(440,340);b.dot(500,340);return b.svg;},
+    b.l(360,190,510,190);b.dot(420,190);sLampe(b,420,190,'E1');sLampe(b,510,190,'E2');sPE(b,410,215,-30);sPE(b,500,215,-30);b.l(420,240,420,340);b.l(510,240,510,340);b.dot(420,340);b.dot(510,340);return b.svg;},
   d6(){const b=SB(560,340,'Circuit de prises de courant');rails(b,40,520,60,250,'Ph · après Q2 (20 A)');b.l(40,295,520,295,DASH);b.t(40,315,'PE',{class:'st b'});
     [170,310,450].forEach((x,i)=>{b.dot(x,60);b.l(x,60,x,120);b.r(x-24,120,48,60,{rx:8});b.t(x,155,'2P+T',{'text-anchor':'middle',class:'sn'});b.t(x+30,140,'X'+(i+1));
       b.l(x-10,180,x-10,250);b.dot(x-10,250);b.l(x+12,180,x+12,295);b.dot(x+12,295);});
@@ -5787,7 +5795,7 @@ const SCH={
   d8(){const b=SB(460,470,'Va-et-vient à trois points de commande');rails(b,60,400,50,430,'Ph · après Q2 (16 A)');
     b.dot(230,50);sInv(b,230,50,{haut:1,lab:'S1'});b.l(218,100,218,150);b.l(242,100,242,150);
     b.r(200,150,60,60,{rx:4});b.l(212,150,212,210);b.l(248,150,248,210);b.l(212,160,248,200,DASH);b.l(248,160,212,200,DASH);b.t(194,186,'S2',{'text-anchor':'end'});b.t(268,186,'permutateur',{class:'sn'});
-    b.l(218,210,218,260);b.l(242,210,242,260);sInv(b,230,260,{lab:'S3'});b.l(230,310,230,330);sLampe(b,230,330,'E1');b.l(230,380,230,430);b.dot(230,430);return b.svg;},
+    b.l(218,210,218,260);b.l(242,210,242,260);sInv(b,230,260,{lab:'S3'});b.l(230,310,230,330);sLampe(b,230,330,'E1');sPE(b,220,355,-40);b.l(230,380,230,430);b.dot(230,430);return b.svg;},
   ic(){const b=SB(580,450,'Démarrage direct : circuit de commande (24 V)');const yb=110,y0=420;sAlim24(b,26,yb,y0,540);
     b.dot(170,110);sCt(b,170,110,{nf:1,act:'th',lab:'F1',b1:'95',b2:'96'});sCt(b,170,160,{nf:1,act:'bp',lab:'S0',b1:'11',b2:'12'});
     b.dot(170,210);b.l(170,210,250,210);b.dot(250,210);sCt(b,170,210,{act:'bp',lab:'S1',b1:'13',b2:'14'});sCt(b,250,210,{b1:'13',b2:'14'});b.t(262,240,'KM1',{class:'sn'});
@@ -5843,7 +5851,7 @@ Object.assign(SCH,{
     b.l(188,216,188,290);b.dot(188,290);b.l(212,216,212,246,DASH);sTerre(b,212,246);b.t(228,262,'PE',{class:'sn'});return b.svg;},
   d10(){const b=SB(600,380,'Chauffe-eau en heures creuses');
     b.t(40,50,'Ph · Q2 (20 A)',{class:'st b'});b.l(40,60,260,60);b.t(40,328,'N',{class:'st b'});b.l(40,310,260,310);
-    b.dot(150,60);sCt(b,150,60,{act:'man',lab:'KM1',b1:'1',b2:'2'});b.l(150,110,150,160);b.r(136,160,28,62);b.t(176,190,'B1');b.t(176,206,'2 400 W',{class:'sn'});
+    b.dot(150,60);sCt(b,150,60,{act:'man',lab:'KM1',b1:'1',b2:'2'});b.l(150,110,150,160);b.r(136,160,28,62);b.t(176,190,'B1');sPE(b,136,191,-40);b.t(176,206,'2 400 W',{class:'sn'});
     b.l(150,222,150,310);b.dot(150,310);
     b.t(330,50,'Ph · Q3 (2 A)',{class:'st b'});b.l(330,60,560,60);b.t(330,328,'N',{class:'st b'});b.l(330,310,560,310);
     b.dot(440,60);sCt(b,440,60,{lab:'compteur',b1:'C1',b2:'C2'});b.l(440,110,440,180);sBob(b,440,180,'KM1');b.l(440,230,440,310);b.dot(440,310);
@@ -6023,16 +6031,16 @@ const MISSIONS=[
       if(!T.ok(b[0]!==b[1]&&c[0]!==c[1]&&b[0]!==c[0],'Chaque touche commande sa lampe, et une seule','Une touche commande les deux lampes, ou aucune : chaque touche (1 et 2) doit alimenter le retour de sa propre lampe.'))return;
       T.ok(d[0]&&d[1],'Les deux touches fermées : les deux lampes allumées','Les deux lampes ne s’allument pas ensemble.');s(1,1);essaiPolarite(T,'E1');essaiPolarite(T,'E2');s(0,0);essaiLampe(T,['E1','E2']);}},
   {id:'d4',grp:'Domestique · CAP',titre:'Le télérupteur et ses trois poussoirs',schema:'d4',court:'Un couloir commandé de trois endroits.',
-    consigne:'<p>Un long couloir : les lampes <b>E1</b> et <b>E2</b> doivent changer d’état à chaque appui sur l’un des trois boutons-poussoirs <b>S1</b>, <b>S2</b>, <b>S3</b>. Un télérupteur <b>KL1</b> est posé.</p><p>Câblez à partir de <b>Q2</b> (16 A). La documentation du télérupteur dit le rôle de ses bornes.</p>',guide:'<ul><li>1,5 mm².</li><li>Les trois poussoirs sont en parallèle : ils envoient la phase sur A1 de KL1 ; A2 va au neutre.</li><li>La bobine de KL1 est en 230 V : elle se branche directement entre phase et neutre.</li><li>Le contact 1-2 de KL1 alimente les lampes, en parallèle.</li></ul>',
-    prep(){tabDom([16]);ajoute('tl',240,200,{},'KL1');ajoute('wago5',540,360,{},'W1');ajoute('wago5',700,360,{},'W2');ajoute('wago3',860,360,{},'W3');
+    consigne:'<p>Un long couloir : les lampes <b>E1</b> et <b>E2</b> doivent changer d’état à chaque appui sur l’un des trois boutons-poussoirs <b>S1</b>, <b>S2</b>, <b>S3</b>. Un télérupteur <b>KL1</b> est posé.</p><p>Câblez à partir de <b>Q2</b> (16 A). La documentation du télérupteur dit le rôle de ses bornes.</p>',guide:'<ul><li>1,5 mm².</li><li>Les trois poussoirs sont en parallèle : ils envoient la phase sur A1 de KL1 ; A2 va au neutre.</li><li>La bobine de KL1 est en 230 V : elle se branche directement entre phase et neutre.</li><li>Le contact 1-2 de KL1 alimente les lampes, en parallèle.</li><li>La terre va de la barrette XPE à la borne PE de chaque point lumineux.</li></ul>',
+    prep(){tabDom([16]);ajoute('tl',240,200,{},'KL1');ajoute('wago5',540,360,{},'W1');ajoute('wago5',700,360,{},'W2');ajoute('wago5',860,360,{},'W3');
       ajoute('dcl',620,130,{},'E1');ajoute('dcl',840,130,{},'E2');ajoute('bp',520,600,{},'S1');ajoute('bp',700,600,{},'S2');ajoute('bp',880,600,{},'S3');},
     test(T){for(const s of['S1','S2','S3']){T.etape('Appui sur '+s);const e0=T.lampe('E1');T.imp(s);
         if(!T.ok(T.lampe('E1')!==e0,'Un appui sur '+s+' change l’état des lampes','Rien ne change à l’appui sur '+s+' : le poussoir doit alimenter A1 de KL1 ; A2 va au neutre ; le contact 1-2 de KL1 alimente les lampes.'))return;}
       T.ok(T.lampe('E1')===T.lampe('E2'),'E1 et E2 s’allument et s’éteignent ensemble','Les deux lampes ne suivent pas le même contact de KL1.');
       if(!T.lampe('E1'))T.imp('S1');essaiPolarite(T,'E1');T.imp('S1');essaiLampe(T,['E1','E2']);}},
   {id:'d5',grp:'Domestique · CAP',titre:'La minuterie de l’escalier',schema:'d5',court:'Un appui, et la lumière s’éteint seule.',
-    consigne:'<p>Une cage d’escalier : un appui sur <b>S1</b> ou <b>S2</b> allume <b>E1</b> et <b>E2</b>, qui s’éteignent seules au bout d’une minute. Une minuterie <b>KT1</b> est posée.</p><p>Câblez à partir de <b>Q2</b> (16 A).</p>',guide:'<ul><li>1,5 mm².</li><li>KT1 est alimentée par L et N.</li><li>Les poussoirs, en parallèle, envoient la phase sur sa borne 3.</li><li>Sa sortie ⊗ alimente les lampes.</li></ul>',
-    prep(){tabDom([16]);ajoute('min',240,200,{},'KT1');ajoute('wago5',540,360,{},'W1');ajoute('wago5',700,360,{},'W2');ajoute('wago3',860,360,{},'W3');
+    consigne:'<p>Une cage d’escalier : un appui sur <b>S1</b> ou <b>S2</b> allume <b>E1</b> et <b>E2</b>, qui s’éteignent seules au bout d’une minute. Une minuterie <b>KT1</b> est posée.</p><p>Câblez à partir de <b>Q2</b> (16 A).</p>',guide:'<ul><li>1,5 mm².</li><li>KT1 est alimentée par L et N.</li><li>Les poussoirs, en parallèle, envoient la phase sur sa borne 3.</li><li>Sa sortie ⊗ alimente les lampes.</li><li>La terre va de la barrette XPE à la borne PE de chaque point lumineux.</li></ul>',
+    prep(){tabDom([16]);ajoute('min',240,200,{},'KT1');ajoute('wago5',540,360,{},'W1');ajoute('wago5',700,360,{},'W2');ajoute('wago5',860,360,{},'W3');
       ajoute('dcl',620,130,{},'E1');ajoute('dcl',840,130,{},'E2');ajoute('bp',560,600,{},'S1');ajoute('bp',800,600,{},'S2');},
     test(T){T.ok(!T.lampe('E1'),'Au repos, l’escalier est éteint','Les lampes restent allumées au repos : elles doivent être alimentées par la sortie ⊗ de KT1, pas par la phase directe.');
       T.etape('Appui sur S1');T.imp('S1');if(!T.ok(T.lampe('E1')&&T.lampe('E2'),'Un appui sur S1 allume les deux lampes','Rien ne s’allume : KT1 doit être alimenté (L, N), S1 doit envoyer la phase sur sa borne 3, et ⊗ alimenter les lampes.'))return;
